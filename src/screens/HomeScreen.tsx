@@ -200,7 +200,7 @@ function formatVehicleName(v?: string | null) {
 }
 
 const SERVICE_NAMES: Record<string, string> = {
-  'p1': 'Standard Parcel Courier',
+  'p1': 'Standard Parcel',
   'pk1': 'Single Item (Furniture)',
   'pk2': 'Multi-Item (Furniture)',
   'pk3': 'Large Load / Pallet',
@@ -213,7 +213,7 @@ const SERVICE_NAMES: Record<string, string> = {
   'r4': 'House Removals',
   'mf1': 'Multi-drop (1-Man)',
   'mf2': 'Multi-drop (2-Man)',
-  'mf3': 'Multi-drop (Courier)',
+  'mf3': 'Multi-drop Delivery',
   'mx1': 'Complex Route (1-Man)',
   'mx2': 'Complex Route (2-Man)',
   'parcel_small': 'Small Parcel Delivery',
@@ -1308,7 +1308,7 @@ export default function HomeScreen() {
               <View style={styles.priceBannerIco}><Ionicons name="checkmark-circle-outline" size={24} color={COLORS.primary} /></View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.priceBannerTitle}>Price confirmed after booking</Text>
-                <Text style={styles.priceBannerSub}>Your price will be shown once you complete your booking details.</Text>
+                <Text style={styles.priceBannerSub}>Your price is shown before you pay.</Text>
               </View>
             </View>
 
@@ -1730,8 +1730,17 @@ export default function HomeScreen() {
                   <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
                     <View style={{ paddingHorizontal: 22, paddingTop: 18 }}>
                       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                        {['pending', 'accepted', 'assigned', 'arrived_pickup', 'in_transit', 'picked_up'].includes(String(activeBooking.status).toLowerCase()) && <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: COLORS.lemon, marginRight: 8 }} />}
-                        <Text style={{ fontSize: 19, fontWeight: '800', color: COLORS.ink }}>{['pending', 'accepted', 'assigned'].includes(String(activeBooking.status).toLowerCase()) ? 'Driver heading to pickup' : String(activeBooking.status).toLowerCase() === 'arrived_pickup' ? 'Driver is at pickup' : ['in_transit', 'picked_up'].includes(String(activeBooking.status).toLowerCase()) ? (isMulti ? `En route to Stop ${stopPosition}` : 'Your order is on its way') : String(activeBooking.status).toLowerCase() === 'arrived_dropoff' ? 'Driver is at drop-off' : 'Delivered'}</Text>
+                        {['pending', 'queued', 'batched', 'escalated', 'awaiting_payment', 'accepted', 'assigned', 'arrived_pickup', 'in_transit', 'picked_up', 'arrived_dropoff'].includes(String(activeBooking.status).toLowerCase()) && <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: COLORS.lemon, marginRight: 8 }} />}
+                        <Text style={{ fontSize: 19, fontWeight: '800', color: COLORS.ink }}>
+                          {(() => {
+                            const st = String(activeBooking.status || '').toLowerCase();
+                            if (['delivered', 'completed', 'paid'].includes(st)) return 'Delivered';
+                            if (['in_transit', 'arrived_dropoff', 'awaiting_confirmation', 'payment_due'].includes(st)) return isMulti ? `On the way · Stop ${stopPosition}` : 'On the way';
+                            if (st === 'picked_up') return 'Picked up';
+                            if (['accepted', 'assigned', 'arrived_pickup'].includes(st)) return 'Driver assigned';
+                            return 'Finding driver';
+                          })()}
+                        </Text>
                       </View>
                       <Text style={{ fontSize: 14, fontWeight: '700', color: COLORS.forest, marginTop: 3 }}>{['delivered', 'completed', 'paid'].includes(String(activeBooking.status).toLowerCase()) ? 'Your order has arrived' : String(activeBooking.status).toLowerCase() === 'arrived_pickup' ? (isMulti ? 'Please prepare QR code for collection' : 'Driver is preparing to collect items') : String(activeBooking.status).toLowerCase() === 'arrived_dropoff' ? 'Please prepare your QR code for drop-off' : `Arriving in ${getLiveETA()}`}</Text>
                       {isMulti && ['in_transit', 'picked_up', 'arrived_dropoff'].includes(String(activeBooking.status).toLowerCase()) && (
@@ -1751,8 +1760,8 @@ export default function HomeScreen() {
                         const hasArrivedPickup = cleanStatus.includes('arrivedpickup') || hasCollected;
                         const isAssigned = ['accepted', 'assigned'].includes(cleanStatus) || !!activeBooking.driver_id || hasArrivedPickup;
                         const isEscalated = cleanStatus.includes('escalated') || cleanStatus.includes('unassigned');
-                        const horizSteps = [ { label: 'Collected', icon: 'cube', active: hasCollected }, { label: 'En Route', icon: 'navigate', active: hasEnRoute }, { label: 'Delivered', icon: 'checkmark-circle', active: hasDelivered } ];
-                        const vertSteps = [ { label: 'Order Placed', time: shortTime(activeBooking.created_at), done: true }, { label: 'Driver Assigned', time: shortTime(activeBooking.accepted_at), done: isAssigned }, { label: 'Items Collected', time: shortTime(activeBooking.picked_up_at), done: hasCollected }, { label: 'En Route to Drop-off', time: null, done: hasEnRoute }, { label: 'Delivered', time: shortTime(activeBooking.delivered_at), done: hasDelivered }, ];
+                        const horizSteps = [ { label: 'Picked up', icon: 'cube', active: hasCollected }, { label: 'On the way', icon: 'navigate', active: hasEnRoute }, { label: 'Delivered', icon: 'checkmark-circle', active: hasDelivered } ];
+                        const vertSteps = [ { label: 'Finding driver', time: shortTime(activeBooking.created_at), done: true }, { label: 'Driver assigned', time: shortTime(activeBooking.accepted_at), done: isAssigned }, { label: 'Picked up', time: shortTime(activeBooking.picked_up_at), done: hasCollected }, { label: 'On the way', time: null, done: hasEnRoute }, { label: 'Delivered', time: shortTime(activeBooking.delivered_at), done: hasDelivered }, ];
                         return (
                           <>
                             <View style={{ flexDirection: 'row', alignItems: 'center', paddingBottom: 16 }}>
@@ -1893,10 +1902,31 @@ export default function HomeScreen() {
             <Text style={{ fontSize: 20, fontWeight: '700', marginBottom: 16 }}>Confirm Booking</Text>
             {quoteData ? (
               <>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 }}><Text style={{ color: COLORS.soft, fontSize: 15 }}>Total Distance:</Text><Text style={{ fontWeight: '700', fontSize: 15 }}>{safePrice(quoteData.distance_km || quoteData.distance).toFixed(2)} km</Text></View>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 }}><Text style={{ color: COLORS.soft, fontSize: 15 }}>Total Distance:</Text><Text style={{ fontWeight: '700', fontSize: 15 }}>{Math.round(safePrice(quoteData.distance_km || quoteData.distance))} km</Text></View>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 }}><Text style={{ color: COLORS.soft, fontSize: 15 }}>Van Type:</Text><Text style={{ fontWeight: '700', fontSize: 15, textTransform: 'capitalize' }}>{quoteData.van_type}</Text></View>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 20 }}><Text style={{ color: COLORS.soft, fontSize: 15 }}>Est. Time:</Text><Text style={{ fontWeight: '700', fontSize: 15 }}>{Number(quoteData.duration_min || 0).toFixed(2)} mins</Text></View>
-                <View style={{ borderTopWidth: 1, borderTopColor: '#F3F4F6', paddingTop: 16, marginBottom: 24, alignItems: 'center' }}><Text style={{ fontSize: 32, fontWeight: '800', color: COLORS.ink, textAlign: 'center' }}>€{safePrice(quoteData.final_price ?? quoteData.price).toFixed(2)}</Text><Text style={{ textAlign: 'center', color: COLORS.soft, fontSize: 13, marginTop: 4 }}>Includes taxes & fees</Text></View>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 14 }}><Text style={{ color: COLORS.soft, fontSize: 15 }}>Est. Time:</Text><Text style={{ fontWeight: '700', fontSize: 15 }}>{Math.round(Number(quoteData.duration_min || 0))} mins</Text></View>
+
+                {(() => {
+                  const total = safePrice(quoteData.final_price ?? quoteData.price);
+                  const fare = quoteData.fare != null ? safePrice(quoteData.fare) : Number((total / 1.1).toFixed(2));
+                  const fee = quoteData.service_fee != null ? safePrice(quoteData.service_fee) : Number(Math.max(0, total - fare).toFixed(2));
+                  return (
+                    <View style={{ borderTopWidth: 1, borderTopColor: '#F3F4F6', paddingTop: 12, marginBottom: 18 }}>
+                      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 }}>
+                        <Text style={{ color: COLORS.soft, fontSize: 14 }}>Delivery Fare</Text>
+                        <Text style={{ fontWeight: '600', fontSize: 14, color: COLORS.ink }}>€{fare.toFixed(2)}</Text>
+                      </View>
+                      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10 }}>
+                        <Text style={{ color: COLORS.soft, fontSize: 14 }}>Service Fee (10%, min €2)</Text>
+                        <Text style={{ fontWeight: '600', fontSize: 14, color: COLORS.ink }}>€{fee.toFixed(2)}</Text>
+                      </View>
+                      <View style={{ flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: '#F3F4F6', paddingTop: 10 }}>
+                        <Text style={{ fontWeight: '800', fontSize: 17, color: COLORS.ink }}>Total</Text>
+                        <Text style={{ fontWeight: '800', fontSize: 22, color: COLORS.ink }}>€{total.toFixed(2)}</Text>
+                      </View>
+                    </View>
+                  );
+                })()}
                 <TouchableOpacity style={[globalStyles.primaryButton, { backgroundColor: COLORS.primary }]} onPress={confirmAndPayAndCreateBooking} disabled={creatingBooking}>{creatingBooking ? <ActivityIndicator color="#fff" /> : <Text style={globalStyles.buttonText}>Pay & Book Now</Text>}</TouchableOpacity>
                 <TouchableOpacity style={{ marginTop: 16, alignItems: 'center', padding: 10 }} onPress={() => setQuoteModalVisible(false)}><Text style={{ color: COLORS.soft, fontWeight: '600' }}>Cancel</Text></TouchableOpacity>
               </>
@@ -1944,8 +1974,6 @@ export default function HomeScreen() {
       />
 
       {/* 8. LIVE CHAT TRIGGER & MODAL */}
-      <TouchableOpacity onPress={() => setChatVisible(true)} style={{ position: 'absolute', right: 18, bottom: 90, width: 60, height: 60, borderRadius: 30, backgroundColor: COLORS.primary, alignItems: 'center', justifyContent: 'center', elevation: 8, shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 8 }}><Ionicons name="chatbubbles" size={26} color="#fff" /></TouchableOpacity>
-
       <ChatSupportModal visible={chatVisible} onClose={() => setChatVisible(false)} user={user} activeBooking={activeBooking} sendSupportMessage={sendSupportMessage} createSupportTicket={createSupportTicket} />
       
       {/* 🚀 THE BOTTOM SHEET MODAL (Single Drop Only) */}
@@ -2049,7 +2077,7 @@ export default function HomeScreen() {
                   onFocus={() => setActiveSearchIndex(mapPickTarget!)} 
                   placeholder="Search full address or Eircode..." 
                 />
-                {tempCoord?.lat && tempCoord?.lon && mapPickTarget !== -1 && pickupCoord?.latitude && (
+                {tempAddress.trim().length > 0 && tempCoord?.lat && tempCoord?.lon && mapPickTarget !== -1 && pickupCoord?.latitude && (
                   <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 8, paddingHorizontal: 4 }}>
                     <Ionicons name="navigate" size={13} color={COLORS.forest} style={{ marginRight: 5 }} />
                     <Text style={{ fontSize: 12.5, fontWeight: '700', color: COLORS.forest }}>

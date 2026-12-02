@@ -45,7 +45,6 @@ function DriverOnboarding({ onExit }: { onExit: () => void }) {
   const [vehicleMake, setVehicleMake] = useState('');
 
   const opNames: Record<string, string> = {
-    courier: 'Courier',
     delivery: 'Delivery Driver',
     manvan: 'Man with a Van'
   };
@@ -254,7 +253,7 @@ function DriverOnboarding({ onExit }: { onExit: () => void }) {
                 <View style={{ gap: 8, marginBottom: 16 }}>
                   {[
                     { id: 'large', name: 'Large Van', desc: 'Up to 1,500 kg · All operator types', icon: 'bus-outline' },
-                    { id: 'cargo', name: 'Cargo Van', desc: 'Up to 800 kg · Courier & Delivery', icon: 'car-sport-outline' },
+                    { id: 'cargo', name: 'Cargo Van', desc: 'Up to 800 kg · Delivery & Removals', icon: 'car-sport-outline' },
                     { id: 'luton', name: 'Luton Van', desc: 'Up to 3,000 kg · Delivery & Man with Van', icon: 'cube-outline' },
                     { id: 'dropside', name: 'Dropside / Flatbed', desc: 'Open flatbed · Oversized loads', icon: 'construct-outline' }
                   ].map(v => {
@@ -306,7 +305,6 @@ function DriverOnboarding({ onExit }: { onExit: () => void }) {
               <View style={obStyles.cardBody}>
                 <View style={{ gap: 8 }}>
                   {[
-                    { id: 'courier', name: 'Courier', desc: 'Parcel & city run specialist. Speed focused.', tags: ['Single & Multi'], icon: 'flash-outline' },
                     { id: 'delivery', name: 'Delivery Driver', desc: 'Careful handling of large items & furniture.', tags: ['Single & Multi'], icon: 'cube-outline' },
                     { id: 'manvan', name: 'Man with a Van', desc: 'Hands-on. Removals, trade materials, recycling.', tags: ['Heavy lift'], icon: 'body-outline' }
                   ].map(op => {
@@ -424,10 +422,6 @@ function DriverOnboarding({ onExit }: { onExit: () => void }) {
                   <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap', flex: 1 }}>
                     {vehicles.map(v => <View key={v} style={obStyles.sumTag}><Text style={obStyles.sumTagTxt}>{v.toUpperCase()}</Text></View>)}
                   </View>
-                </View>
-                <View style={obStyles.sumRow}>
-                  <Text style={obStyles.sumLbl}>Plan</Text>
-                  <Text style={obStyles.sumVal}>{plan === 'pro' ? 'Pro Plan · €59.99/mo' : 'Basic Plan · €29.99/mo'}</Text>
                 </View>
                 <View style={obStyles.sumRow}>
                   <Text style={obStyles.sumLbl}>Types</Text>
@@ -595,11 +589,29 @@ export default function AuthScreen() {
         if (!termsAccepted) throw new Error('You must accept the terms to continue.');
         if (password !== confirmPassword) throw new Error('Passwords do not match.');
         if (!firstName || !lastName || !email || !phone) throw new Error('Please fill out all personal details.');
+        const cleanPhone = phone.replace(/[\s\-()]/g, '');
+        const isValidIrishPhone = /^(\+353|0)8\d{8}$/.test(cleanPhone) || /^\+353\d{7,10}$/.test(cleanPhone);
+        if (!isValidIrishPhone) {
+          throw new Error('Please enter a valid Irish mobile number (e.g. +353 87 123 4567 or 087 123 4567).');
+        }
+        if (mode === 'signup_driver') {
+          const cleanEir = eircode.trim().toUpperCase();
+          if (!/^[A-Z]\d{2}\s?[A-Z0-9]{4}$/.test(cleanEir)) {
+            throw new Error('Please enter a valid Irish Eircode (e.g. D24 KT77).');
+          }
+        }
       }
+
+      const capName = (s: string) => s.trim().replace(/\b\w/g, (c) => c.toUpperCase());
 
       if (mode === 'signup_customer') {
         await axios.post(`${API_URL}/auth/register`, {
-          email, password, first_name: firstName, last_name: lastName, phone, role: 'customer',
+          email: email.trim(),
+          password,
+          first_name: capName(firstName),
+          last_name: capName(lastName),
+          phone: phone.trim(),
+          role: 'customer',
         });
         
         const params = new URLSearchParams();
@@ -728,6 +740,16 @@ export default function AuthScreen() {
             {mode === 'login' && (
               <View style={styles.loginContainer}>
                 <View style={[styles.loginHero, { paddingTop: Math.max(insets.top + 36, 52) }]}>
+                  <TouchableOpacity
+                    style={[styles.suBack, { backgroundColor: 'rgba(255,255,255,0.12)', top: Math.max(insets.top + 8, 16) }]}
+                    onPress={() => {
+                      setLoginError(null);
+                      setSelectedRole(null);
+                    }}
+                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                  >
+                    <Ionicons name="chevron-back" size={20} color="#fff" />
+                  </TouchableOpacity>
                   <Image
                     source={require('../../assets/welcome_logo.png')}
                     style={{ width: logoWidth, height: logoHeight }}
@@ -837,29 +859,6 @@ export default function AuthScreen() {
                       <Text style={styles.signInBtnText}>Sign In</Text>
                     )}
                   </TouchableOpacity>
-
-                  {/* Divider ("or") */}
-                  <View style={styles.orDivider}>
-                    <View style={styles.orLine} />
-                    <Text style={styles.orText}>or</Text>
-                    <View style={styles.orLine} />
-                  </View>
-
-                  {/* Create Account Link */}
-                  <View style={styles.createAccountWrap}>
-                    <TouchableOpacity
-                      onPress={() => {
-                        setLoginError(null);
-                        switchMode(
-                          selectedRole === 'driver' ? 'signup_driver' : 'signup_customer'
-                        );
-                      }}
-                      activeOpacity={0.7}
-                      hitSlop={{ top: 12, bottom: 12, left: 16, right: 16 }}
-                    >
-                      <Text style={styles.createAccountText}>Create an account</Text>
-                    </TouchableOpacity>
-                  </View>
                 </View>
               </View>
             )}
@@ -867,7 +866,7 @@ export default function AuthScreen() {
             {mode === 'signup_customer' && (
               <View style={styles.suContainer}>
                 <View style={[styles.suHeader, { paddingBottom: 22, paddingTop: Math.max(insets.top, 10) }]}>
-                  <TouchableOpacity style={[styles.suBack, { backgroundColor: 'rgba(255,255,255,0.08)', top: Math.max(insets.top, 10) }]} onPress={() => switchMode('login')}>
+                  <TouchableOpacity style={[styles.suBack, { backgroundColor: 'rgba(255,255,255,0.08)', top: Math.max(insets.top, 10) }]} onPress={() => setSelectedRole(null)}>
                     <Ionicons name="chevron-back" size={20} color="#fff" />
                   </TouchableOpacity>
                   <Image
@@ -921,17 +920,6 @@ export default function AuthScreen() {
                       <TouchableOpacity style={styles.ctaPrimary} onPress={handleAuth} disabled={loading}>
                         {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.ctaPrimaryText}>Create Account</Text>}
                       </TouchableOpacity>
-
-                      <View style={styles.divider}><View style={styles.divLine} /><Text style={styles.divText}>want to drive?</Text><View style={styles.divLine} /></View>
-
-                      <TouchableOpacity style={styles.suSwitchLink} onPress={() => switchMode('signup_driver')}>
-                        <Ionicons name="car-sport-outline" size={18} color="#1A7A4A" />
-                        <Text style={styles.suSwitchText}>Driver? <Text style={{ color: '#1A7A4A', fontWeight: '800' }}>Register here →</Text></Text>
-                      </TouchableOpacity>
-
-                      <TouchableOpacity style={styles.suSignin} onPress={() => switchMode('login')}>
-                        <Text style={styles.suSigninText}>Already have an account? <Text style={styles.suLink}>Sign in</Text></Text>
-                      </TouchableOpacity>
                     </View>
                   )}
                 </ScrollView>
@@ -941,7 +929,7 @@ export default function AuthScreen() {
             {mode === 'signup_driver' && (
               <View style={styles.suContainer}>
                 <View style={[styles.suHeader, { paddingBottom: 22, paddingTop: Math.max(insets.top, 10) }]}>
-                  <TouchableOpacity style={[styles.suBack, { backgroundColor: 'rgba(255,255,255,0.08)', top: Math.max(insets.top, 10) }]} onPress={() => switchMode('login')}>
+                  <TouchableOpacity style={[styles.suBack, { backgroundColor: 'rgba(255,255,255,0.08)', top: Math.max(insets.top, 10) }]} onPress={() => setSelectedRole(null)}>
                     <Ionicons name="chevron-back" size={20} color="#fff" />
                   </TouchableOpacity>
                   <Image
@@ -970,7 +958,7 @@ export default function AuthScreen() {
                     <View style={[styles.suForm, { backgroundColor: '#F4F8F6', borderRadius: 20 }]}>
                       <View style={styles.suInfoBox}>
                         <Ionicons name="information-circle-outline" size={18} color="#1A7A4A" style={{ marginTop: 2, marginRight: 8 }} />
-                        <Text style={styles.suInfoTxt}>Create your account here. You'll complete your <Text style={{ color: '#1A7A4A', fontWeight: '700' }}>full driver registration</Text> (vehicle, operator type, and subscription plan) on the next screen.</Text>
+                        <Text style={styles.suInfoTxt}>Create your account here. You'll complete your <Text style={{ color: '#1A7A4A', fontWeight: '700' }}>full driver registration</Text> (vehicle and operator type) on the next screen.</Text>
                       </View>
 
                       <Text style={styles.suSecTitle}>PERSONAL DETAILS</Text>
@@ -1006,17 +994,6 @@ export default function AuthScreen() {
 
                       <TouchableOpacity style={styles.ctaPrimary} onPress={handleAuth} disabled={loading}>
                         {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.ctaPrimaryText}>Continue to Driver Registration</Text>}
-                      </TouchableOpacity>
-
-                      <View style={styles.divider}><View style={styles.divLine} /><Text style={styles.divText}>need a delivery instead?</Text><View style={styles.divLine} /></View>
-
-                      <TouchableOpacity style={styles.suSwitchLink} onPress={() => switchMode('signup_customer')}>
-                        <Ionicons name="cube-outline" size={18} color="#1A7A4A" />
-                        <Text style={styles.suSwitchText}>Customer? <Text style={{ color: '#1A7A4A', fontWeight: '800' }}>Sign up here →</Text></Text>
-                      </TouchableOpacity>
-
-                      <TouchableOpacity style={styles.suSignin} onPress={() => switchMode('login')}>
-                        <Text style={styles.suSigninText}>Already have an account? <Text style={styles.suLink}>Sign in</Text></Text>
                       </TouchableOpacity>
                     </View>
                   )}

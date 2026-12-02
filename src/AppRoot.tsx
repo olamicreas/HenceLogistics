@@ -11,7 +11,6 @@ import HomeScreen from './screens/HomeScreen';
 import CreateJobScreen from './screens/CreateJobScreen';
 import ProfileScreen from './screens/ProfileScreen';
 import AccountHubScreen from './screens/AccountHubScreen'; 
-import SubscriptionScreen from './screens/SubscriptionScreen';
 import PaymentScreen from './screens/PaymentScreen';
 import { styles } from './styles';
 
@@ -219,10 +218,9 @@ export default function AppRoot() {
         {token && currentScreen === 'support' && <SupportScreen onBack={() => setCurrentScreen('home')} />}
         {token && currentScreen === 'settings' && <SettingsScreen onBack={() => setCurrentScreen('account-hub')} />}
         {token && currentScreen === 'delete' && <DeleteScreen logout={logout} onBack={() => setCurrentScreen('account-hub')} />}
-        {token && currentScreen === 'subscription' && <SubscriptionScreen />}
 
         {/* DRIVER ROUTE */}
-        {token && isDriver && !['profile', 'support', 'settings', 'delete', 'subscription', 'account-hub', 'payment'].includes(currentScreen) && <DriverDashboard />}
+        {token && isDriver && !['profile', 'support', 'settings', 'delete', 'account-hub', 'payment'].includes(currentScreen) && <DriverDashboard />}
       </View>
 
       {showBottomNav && <BottomNav />}

@@ -120,7 +120,7 @@ TaskManager.defineTask(BACKGROUND_LOCATION_TASK, async ({ data, error }) => {
   } catch {}
 });
 
-type CurrentScreen = 'login' | 'home' | 'create-job' | 'profile' | 'subscription' | 'account-hub' | 'support' | 'settings' | 'delete' | 'payment';
+type CurrentScreen = 'login' | 'home' | 'create-job' | 'profile' | 'account-hub' | 'support' | 'settings' | 'delete' | 'payment';
 type BottomTab = 'home' | 'rides' | 'track' | 'support' | 'account';
 
 export interface RouteStop {
@@ -1092,9 +1092,14 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
       const server = res.data;
       if (server && server.price !== undefined) {
+        const fareVal = Number(server.fare ?? server.driver_earnings ?? server.price);
+        const feeVal = Number(server.service_fee ?? Math.max(0, Number(server.price) - fareVal));
         const serverQuote = {
-          distance_km: Number(Number(server.distance_km || totalKm).toFixed(2)),
-          duration_min: Number(Number(server.duration_min || (totalKm / 30) * 60).toFixed(2)),
+          distance_km: Math.round(Number(server.distance_km || totalKm)),
+          duration_min: Math.round(Number(server.duration_min || (totalKm / 30) * 60)),
+          fare: Number(fareVal.toFixed(2)),
+          service_fee: Number(feeVal.toFixed(2)),
+          driver_earnings: Number(fareVal.toFixed(2)),
           final_price: server.price,
           price_cents: server.price_cents,
           van_type: resolvedVanType,
@@ -1208,7 +1213,18 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
           draft?.service?.id || draft?.jobType || jobType || validStops[0]?.jobType || '',
         man_service: manService,
         follow_driver: followDriver,
-        notes: validStops[0]?.jobDescription || 'Booking via App',
+        notes: (() => {
+          const parts: string[] = [];
+          const desc = validStops[0]?.jobDescription?.trim();
+          if (desc) parts.push(desc);
+          const itemList = (validStops[0]?.items || [])
+            .filter((it: any) => it?.description?.trim())
+            .map((it: any) => `${it.quantity || 1}x ${it.description.trim()}${it.weight ? ` (${it.weight} kg)` : ''}`);
+          if (itemList.length > 0) parts.push(itemList.join(', '));
+          if (validStops[0]?.ref?.trim()) parts.push(`Ref: ${validStops[0].ref.trim()}`);
+          if (parts.length > 0) return parts.join(' · ');
+          return draft?.service?.name || 'Delivery item';
+        })(),
         distance: quote.distance_km || 0,
         when:
           isScheduled && scheduleTime
@@ -1301,6 +1317,22 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       const { error: initError } = await initPaymentSheet({
         paymentIntentClientSecret: clientSecret,
         merchantDisplayName: 'HENCE',
+        appearance: {
+          colors: {
+            primary: '#1A7A4A',
+            background: '#FFFFFF',
+            componentBackground: '#F4F8F6',
+            componentBorder: '#D4E2DA',
+            componentDivider: '#E2EBE6',
+            primaryText: '#0F1A14',
+            secondaryText: '#4B5A52',
+            componentText: '#0F1A14',
+            placeholderText: '#7A9080',
+          },
+          shapes: {
+            borderRadius: 12,
+          },
+        },
       });
 
       if (initError) {
@@ -1520,14 +1552,23 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         }
       }
       
-      await AsyncStorage.removeItem('token');
-      await AsyncStorage.removeItem('userData'); 
-      await AsyncStorage.removeItem('current_booking_id');
-      await AsyncStorage.removeItem('user_avatar_cached');
-     
+      await AsyncStorage.multiRemove([
+        'token',
+        'userData',
+        'current_booking_id',
+        'user_avatar_cached',
+        'driver_profile',
+        'driver_docs',
+        'user_profile',
+        'profileDraft',
+      ]);
 
       setToken(null);
       setUser(null);
+      setProfileDraft({});
+      setDriverProfile(null);
+      setAvailableJobs([]);
+      setDriverJobs([]);
       setCurrentScreen('login');
       setBottomTab('home');
 

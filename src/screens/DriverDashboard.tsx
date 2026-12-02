@@ -188,7 +188,7 @@ const SERVICE_NAMES: Record<string, string> = {
   'dpm-w': 'Multi-Depot Transfer',
   'mac-r': 'Multi-Address Clearance',
   'mrc-r': 'Recycling Run',
-  'p1': 'Standard Parcel Courier',
+  'p1': 'Standard Parcel',
   'pk1': 'Single Item (Furniture)',
   'pk2': 'Multi-Item (Furniture)',
   'pk3': 'Large Load / Pallet',
@@ -201,7 +201,7 @@ const SERVICE_NAMES: Record<string, string> = {
   'r4': 'House Removals',
   'mf1': 'Multi-drop (1-Man)',
   'mf2': 'Multi-drop (2-Man)',
-  'mf3': 'Multi-drop (Courier)',
+  'mf3': 'Multi-drop Delivery',
   'mx1': 'Complex Route (1-Man)',
   'mx2': 'Complex Route (2-Man)',
   'parcel_small': 'Small Parcel Delivery',
@@ -1326,7 +1326,7 @@ export default function DriverDashboard() {
 
   const trustScore = realMetrics?.trust_score ?? 100;
 
-  const trustBand = realMetrics?.trust_band ?? 'Excellent Driver';
+  const trustBand = realMetrics?.trust_band ?? 'Verified';
 
   const filteredHistory = useMemo(() => {
     const base = rideHistory || [];
@@ -2234,15 +2234,15 @@ export default function DriverDashboard() {
     const isAtPickupStage = stage === 0;
 
     // 🔥 DYNAMIC NAVIGATION & ADDRESS DESTINATION SWITCH:
-    // Stage 0 (Heading to Collection): Target is Pickup
-    // Stage 1 (En Route to Delivery): Target switches to Drop-off / Next Stop!
-    const targetType = isAtPickupStage ? 'COLLECTION' : (isMulti ? `STOP ${stopIndex + 1} DROP-OFF` : 'DELIVERY DESTINATION');
+    // Stage 0 (Heading to Pickup): Target is Pickup
+    // Stage 1 (On the way to Drop-off): Target switches to Drop-off / Next Stop!
+    const targetType = isAtPickupStage ? 'PICKUP' : (isMulti ? `STOP ${stopIndex + 1} DROP-OFF` : 'DROP-OFF');
     const displayName = isAtPickupStage
-      ? (activeJob?.customer_name || 'Customer Collection')
+      ? (activeJob?.customer_name || 'Customer Pickup')
       : (nextStop ? (nextStop.recipient || nextStop.name || 'Recipient') : (activeJob?.customer_name || 'Recipient'));
     const displayAddress = isAtPickupStage
-      ? (activeJob?.pickup_address || 'Collection Address')
-      : (nextStop ? nextStop.address : (activeJob?.dropoff_address || 'Delivery Address'));
+      ? (activeJob?.pickup_address || 'Pickup Address')
+      : (nextStop ? nextStop.address : (activeJob?.dropoff_address || 'Drop-off Address'));
     const displayPhone = isAtPickupStage
       ? (activeJob?.customer_phone || activeJob?.phone)
       : (nextStop?.phone || activeJob?.customer_phone || activeJob?.phone);
@@ -2432,7 +2432,9 @@ export default function DriverDashboard() {
               <View style={{ flex: 1 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                   <Text style={{ fontSize: 13, fontWeight: '700', color: '#7A5708' }}>
-                    {isMulti ? `Multi-Drop · Stop ${stopIndex + 1} of ${activeJob.stops?.length || 1}` : 'Booking via App'}
+                    {isMulti
+                      ? `Multi-Drop · Stop ${stopIndex + 1} of ${activeJob.stops?.length || 1}`
+                      : (activeJob?.notes && activeJob.notes.trim().length > 0 ? activeJob.notes : formatJobType(activeJob.job_type))}
                   </Text>
                   <Text style={{ fontSize: 11, fontWeight: '700', color: '#7A5708' }}>HNC-{String(activeJob.id).padStart(4, '0')}</Text>
                 </View>
@@ -2858,36 +2860,32 @@ export default function DriverDashboard() {
       {/* 1. Overall rating summary card */}
       <View style={styles.scoreCard}>
         <View style={styles.protoScoreRing}>
-          <Text style={styles.protoScoreNum}>{reviewStats.ratingStr}</Text>
+          <Text style={styles.protoScoreNum}>
+            {(realMetrics?.completed_jobs ?? 0) < 10 ? '—' : reviewStats.ratingStr}
+          </Text>
         </View>
         <View style={{ flex: 1, justifyContent: 'center' }}>
           <Text style={styles.scoreTitle}>
-            {reviewStats.averageRating >= 4.7
-              ? 'Excellent Driver'
-              : reviewStats.averageRating >= 4.0
-              ? 'Great Driver'
-              : 'Good Driver'}
+            {(realMetrics?.completed_jobs ?? 0) < 10 ? 'New driver' : 'Verified Driver'}
           </Text>
           <View style={{ flexDirection: 'row', gap: 3, marginVertical: 4 }}>
             {[1, 2, 3, 4, 5].map((s) => (
               <Ionicons
                 key={s}
-                name={s <= Math.round(reviewStats.averageRating) ? 'star' : 'star-outline'}
+                name={s <= ((realMetrics?.completed_jobs ?? 0) < 10 ? 0 : Math.round(reviewStats.averageRating)) ? 'star' : 'star-outline'}
                 size={14}
                 color="#1A7A4A"
               />
             ))}
           </View>
           <Text style={styles.scoreSub}>
-            {reviewStats.totalCount > 0
-              ? `${reviewStats.totalCount} review${reviewStats.totalCount === 1 ? '' : 's'} · ${
-                  reviewStats.averageRating >= 4.7 ? 'Top 15% on Hence' : 'Verified Driver'
-                }`
-              : '0 reviews · New Driver on Hence'}
+            {(realMetrics?.completed_jobs ?? 0) < 10
+              ? 'Not enough jobs yet'
+              : `${reviewStats.totalCount} review${reviewStats.totalCount === 1 ? '' : 's'} · Verified Driver`}
           </Text>
           <View style={styles.protoPillWrap}>
             <Text style={styles.protoScorePill}>
-              {reviewStats.averageRating >= 4.5 ? 'Priority dispatch active' : 'Standard dispatch'}
+              {(realMetrics?.completed_jobs ?? 0) < 10 ? 'New driver' : 'Verified'}
             </Text>
           </View>
         </View>
@@ -3513,29 +3511,6 @@ return (
           </View>
         </View>
       </Modal>
-
-      {screenIndex === 2 && activeJob && (
-        <TouchableOpacity 
-          onPress={() => setDriverChatVisible(true)} 
-          style={{ 
-            position: 'absolute', 
-            right: 18, 
-            bottom: 90, 
-            width: 60, 
-            height: 60, 
-            borderRadius: 30, 
-            backgroundColor: COLORS.primary, 
-            alignItems: 'center', 
-            justifyContent: 'center', 
-            elevation: 8, 
-            shadowColor: '#000', 
-            shadowOpacity: 0.2, 
-            shadowRadius: 8 
-          }}
-        >
-          <Ionicons name="chatbubbles" size={26} color="#fff" />
-        </TouchableOpacity>
-      )}
 
       <DriverChatSupportModal
         visible={driverChatVisible}

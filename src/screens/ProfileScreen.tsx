@@ -422,29 +422,6 @@ export default function ProfileScreen() {
                 <Text style={styles.cardTitle}>Account</Text>
               </View>
 
-              {/* Subscription (Drivers Only) */}
-              {isDriver ? (
-                <TouchableOpacity
-                  onPress={() => setCurrentScreen('subscription')}
-                  style={styles.supRow}
-                  activeOpacity={0.7}
-                >
-                  <View style={[styles.supIconWrap, { backgroundColor: '#FEF3DC', borderColor: '#E8C87A' }]}>
-                    <Ionicons name="shield-checkmark-outline" size={18} color="#C47A0A" />
-                  </View>
-                  <View style={styles.supInfo}>
-                    <Text style={styles.supTitle}>Subscription</Text>
-                    <Text style={styles.supSub}>
-                      {isPremium ? 'Professional · Active' : 'Basic Plan · Active'}
-                    </Text>
-                  </View>
-                  <View style={styles.proBadge}>
-                    <Text style={styles.proBadgeText}>{isPremium ? 'PRO' : 'BASIC'}</Text>
-                  </View>
-                  <Ionicons name="chevron-forward" size={18} color="#A3B8AD" />
-                </TouchableOpacity>
-              ) : null}
-
               {/* Notifications */}
               <TouchableOpacity
                 onPress={() => setNotifSheetVisible(true)}
@@ -1116,16 +1093,16 @@ const styles = StyleSheet.create({
     color: '#1A7A4A',
   },
   logoutButton: {
-    backgroundColor: '#FDEDEC',
-    borderWidth: 1.5,
-    borderColor: '#F5C6C2',
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E2EBE6',
     paddingVertical: 14,
     borderRadius: 12,
     alignItems: 'center',
     marginTop: 6,
   },
   logoutButtonText: {
-    color: '#C0392B',
+    color: '#0F1A14',
     fontWeight: '600',
     fontSize: 14,
   },

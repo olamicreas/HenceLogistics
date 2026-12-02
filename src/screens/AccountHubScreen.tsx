@@ -39,11 +39,11 @@ export default function AccountHubScreen() {
         }
       }}
     >
-      <View style={[localStyles.iconBox, isDanger && { backgroundColor: '#FDEDEC' }]}>
-        <Ionicons name={icon} size={20} color={isDanger ? COLORS.danger : COLORS.primary} />
+      <View style={localStyles.iconBox}>
+        <Ionicons name={icon} size={20} color={COLORS.primary} />
       </View>
       <View style={localStyles.textCol}>
-        <Text style={[localStyles.title, isDanger && { color: COLORS.danger }]}>{title}</Text>
+        <Text style={localStyles.title}>{title}</Text>
         {subtitle ? <Text style={localStyles.subtitle}>{subtitle}</Text> : null}
       </View>
       <Ionicons name="chevron-forward" size={16} color={COLORS.soft} />
@@ -74,12 +74,6 @@ export default function AccountHubScreen() {
           {renderOption("person-outline", "Profile Details", "View and edit personal info", "profile")}
           <View style={localStyles.divider} />
           {renderOption("settings-outline", "Account Settings", "Notifications and preferences", "settings")}
-          {isDriver ? (
-            <>
-              <View style={localStyles.divider} />
-              {renderOption("card-outline", "Subscription & Billing", "Manage your subscription plan", "subscription")}
-            </>
-          ) : null}
         </View>
 
         <View style={localStyles.card}>
