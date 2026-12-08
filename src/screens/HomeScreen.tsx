@@ -262,7 +262,7 @@ function ChatSupportModal({ visible, onClose, user, activeBooking, sendSupportMe
   const escalateToHuman = async () => {
     const subject = `Chat escalation from ${user?.full_name}`;
     const body = `Please assist user ${user?.id} with booking ${activeBooking?.id || 'N/A'}`;
-    const mailUrl = `mailto:support@hencelogistics.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const mailUrl = `mailto:info@hencedelivery.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     Linking.openURL(mailUrl).catch(() => Alert.alert('Error', 'Could not open email client.'));
   };
 

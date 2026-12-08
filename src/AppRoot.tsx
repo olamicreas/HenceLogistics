@@ -52,7 +52,7 @@ function SupportScreen({ onBack }: { onBack: () => void }) {
             <Ionicons name="chevron-forward" size={16} color="#B8CEC3" />
           </TouchableOpacity>
 
-          <TouchableOpacity style={[localStyles.supRow, { borderBottomWidth: 0 }]} onPress={() => Linking.openURL('https://hence.com/help')}>
+          <TouchableOpacity style={[localStyles.supRow, { borderBottomWidth: 0 }]} onPress={() => Linking.openURL('https://hence.ie/help-centre.html')}>
             <View style={localStyles.supIco}><Ionicons name="document-text" size={16} color="#1A7A4A" /></View>
             <View style={localStyles.supInfo}>
               <Text style={localStyles.supTitle}>Help Centre</Text>
@@ -64,7 +64,7 @@ function SupportScreen({ onBack }: { onBack: () => void }) {
 
         <Text style={localStyles.sdiv}>Something wrong with an order?</Text>
         <View style={localStyles.card}>
-          <TouchableOpacity style={[localStyles.supRow, { borderBottomWidth: 0 }]} onPress={() => Linking.openURL('mailto:support@hencelogistics.com')}>
+          <TouchableOpacity style={[localStyles.supRow, { borderBottomWidth: 0 }]} onPress={() => Linking.openURL('mailto:info@hencedelivery.com?subject=Order%20Issue%20Report')}>
             <View style={[localStyles.supIco, { backgroundColor: '#FEF3E2', borderColor: '#D4860A' }]}>
               <Ionicons name="alert-circle" size={16} color="#D4860A" />
             </View>
@@ -110,11 +110,11 @@ function SettingsScreen({ onBack }: { onBack: () => void }) {
 
         <Text style={localStyles.sdiv}>Support & Legal</Text>
         <View style={localStyles.card}>
-          <TouchableOpacity style={localStyles.setRow} onPress={() => Linking.openURL('https://hencedelivery.com/help')}>
+          <TouchableOpacity style={localStyles.setRow} onPress={() => Linking.openURL('https://hence.ie/help-centre.html')}>
             <Text style={localStyles.supTitle}>Help Center</Text>
             <Ionicons name="chevron-forward" size={20} color="#7A9080" />
           </TouchableOpacity>
-          <TouchableOpacity style={[localStyles.setRow, { borderBottomWidth: 0 }]} onPress={() => Linking.openURL('https://hencedelivery.com/privacy')}>
+          <TouchableOpacity style={[localStyles.setRow, { borderBottomWidth: 0 }]} onPress={() => Linking.openURL('https://hence.ie/privacy-policy.html')}>
             <Text style={localStyles.supTitle}>Privacy Policy</Text>
             <Ionicons name="chevron-forward" size={20} color="#7A9080" />
           </TouchableOpacity>

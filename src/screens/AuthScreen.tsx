@@ -13,6 +13,7 @@ import {
   StatusBar,
   Image,
   Dimensions,
+  Linking,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -914,7 +915,13 @@ export default function AuthScreen() {
 
                       <TouchableOpacity style={styles.suTerms} onPress={() => setTermsAccepted(!termsAccepted)} activeOpacity={0.8}>
                         <View style={[styles.suChk, termsAccepted && styles.suChkOn]}>{termsAccepted && <Ionicons name="checkmark" size={14} color="#fff" />}</View>
-                        <Text style={styles.suTermsTxt}>I agree to the <Text style={styles.suLink}>Terms of Service</Text> and <Text style={styles.suLink}>Privacy Policy</Text>. Hence will use my details to manage my account and process bookings.</Text>
+                        <Text style={styles.suTermsTxt}>
+                          I agree to the{' '}
+                          <Text style={styles.suLink} onPress={() => Linking.openURL('https://hence.ie/terms-of-service.html')}>Terms of Service</Text>
+                          {' '}and{' '}
+                          <Text style={styles.suLink} onPress={() => Linking.openURL('https://hence.ie/privacy-policy.html')}>Privacy Policy</Text>
+                          . Hence will use my details to manage my account and process bookings.
+                        </Text>
                       </TouchableOpacity>
 
                       <TouchableOpacity style={styles.ctaPrimary} onPress={handleAuth} disabled={loading}>
@@ -989,7 +996,15 @@ export default function AuthScreen() {
 
                       <TouchableOpacity style={styles.suTerms} onPress={() => setTermsAccepted(!termsAccepted)} activeOpacity={0.8}>
                         <View style={[styles.suChk, termsAccepted && styles.suChkOn]}>{termsAccepted && <Ionicons name="checkmark" size={14} color="#fff" />}</View>
-                        <Text style={styles.suTermsTxt}>I agree to the <Text style={styles.suLink}>Terms of Service</Text>, <Text style={styles.suLink}>Privacy Policy</Text>, and <Text style={styles.suLink}>Driver Agreement</Text>. I confirm I hold a valid Irish driving licence.</Text>
+                        <Text style={styles.suTermsTxt}>
+                          I agree to the{' '}
+                          <Text style={styles.suLink} onPress={() => Linking.openURL('https://hence.ie/terms-of-service.html')}>Terms of Service</Text>
+                          ,{' '}
+                          <Text style={styles.suLink} onPress={() => Linking.openURL('https://hence.ie/privacy-policy.html')}>Privacy Policy</Text>
+                          , and{' '}
+                          <Text style={styles.suLink} onPress={() => Linking.openURL('https://hence.ie/driver-agreement.html')}>Driver Agreement</Text>
+                          . I confirm I hold a valid Irish driving licence.
+                        </Text>
                       </TouchableOpacity>
 
                       <TouchableOpacity style={styles.ctaPrimary} onPress={handleAuth} disabled={loading}>

@@ -866,8 +866,8 @@ export default function ProfileScreen() {
                 Alert.alert(
                   'Account Deletion',
                   isDriver
-                    ? 'To delete your driver profile and remove data, please contact driver-support@hence.ie. We process all requests in compliance with GDPR.'
-                    : 'To delete your account and personal data, please use Delete Account in settings or contact support@hencedelivery.com.'
+                    ? 'To delete your driver profile and remove data, please contact info@hencedelivery.com. We process all requests in compliance with GDPR.'
+                    : 'To delete your account and personal data, please use Delete Account in settings or contact info@hencedelivery.com.'
                 );
               }}
               style={[styles.privacyActionBtn, { borderColor: '#F5C6C2', backgroundColor: '#FDEDEC', marginTop: 10 }]}

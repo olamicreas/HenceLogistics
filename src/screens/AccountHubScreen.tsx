@@ -32,8 +32,7 @@ export default function AccountHubScreen() {
             { text: "Log Out", style: "destructive", onPress: logout }
           ]);
         } else if (screenTarget === 'terms') {
-          // 🔥 FIXED: safely opens the browser instead of getting stuck on a blank screen
-          Linking.openURL('https://hence.com/terms');
+          Linking.openURL('https://hence.ie/terms-of-service.html');
         } else {
           setCurrentScreen(screenTarget as any);
         }

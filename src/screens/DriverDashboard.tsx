@@ -402,7 +402,7 @@ function DriverChatSupportModal({
       } else {
         const subject = payload.subject;
         const body = payload.message;
-        const mailUrl = `mailto:support@hencelogistics.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        const mailUrl = `mailto:info@hencedelivery.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
         await Linking.openURL(mailUrl);
       }
 
@@ -1769,7 +1769,11 @@ export default function DriverDashboard() {
   };
 
   const openHelpCentre = async () => {
-    Alert.alert('Help Centre', 'Connect your real help centre URL here.');
+    try {
+      await Linking.openURL('https://hence.ie/driver-guide.html');
+    } catch {
+      Alert.alert('Unavailable', 'Could not open the Driver Guide.');
+    }
   };
 
   const openAccountIssues = () => {
