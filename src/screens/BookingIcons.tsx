@@ -1,6 +1,13 @@
 import React from 'react';
+import { Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SvgXml } from 'react-native-svg';
+
+const VAN_IMAGES: Record<string, any> = {
+  'v-cargo': require('../../assets/vans/cargo.jpg'),
+  'v-large': require('../../assets/vans/large.jpg'),
+  'v-luton': require('../../assets/vans/luton.jpg'),
+};
 
 const SVG_ICONS: Record<string, string> = {
   'ic-pin': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M8 1C5.24 1 3 3.24 3 6c0 3.87 5 9 5 9s5-5.13 5-9c0-2.76-2.24-5-5-5z" fill="currentColor"/><circle cx="8" cy="6" r="2" fill="white"/></svg>`,
@@ -134,6 +141,16 @@ export function BookingIcon({
   size?: number;
   color?: string;
 }) {
+  if (VAN_IMAGES[name]) {
+    return (
+      <Image
+        source={VAN_IMAGES[name]}
+        style={{ width: '100%', aspectRatio: 16 / 9, borderRadius: 9, backgroundColor: '#EEEEEE' }}
+        resizeMode="cover"
+      />
+    );
+  }
+
   const xml = SVG_ICONS[name];
 
   if (xml) {
