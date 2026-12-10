@@ -1762,9 +1762,9 @@ export default function DriverDashboard() {
 
   const openCallSupport = async () => {
     try {
-      await Linking.openURL('tel:+353000000000');
+      await Linking.openURL('https://hence.ie/contact-support.html');
     } catch {
-      Alert.alert('Unavailable', 'Could not open dialer.');
+      Alert.alert('Unavailable', 'Could not open support page.');
     }
   };
 
