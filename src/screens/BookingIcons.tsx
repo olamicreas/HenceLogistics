@@ -146,7 +146,7 @@ export function BookingIcon({
       <View
         style={{
           width: '100%',
-          aspectRatio: 16 / 9,
+          height: 54,
           borderRadius: 9,
           overflow: 'hidden',
           backgroundColor: '#EEEEEE',
@@ -154,7 +154,7 @@ export function BookingIcon({
       >
         <Image
           source={VAN_IMAGES[name]}
-          style={{ width: '100%', height: '100%' }}
+          style={{ width: '100%', height: 54 }}
           resizeMode="cover"
         />
       </View>

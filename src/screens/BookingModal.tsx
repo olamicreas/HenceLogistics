@@ -1120,7 +1120,7 @@ const styles = StyleSheet.create({
   autoBadge: { fontSize: 9, color: '#2563EB', fontWeight: '700', backgroundColor: '#EFF6FF', paddingVertical: 3, paddingHorizontal: 8, borderRadius: 12, overflow: 'hidden', letterSpacing: 0.5 },
 
   vehicleScroll: { flexDirection: 'row', gap: 8, width: '100%' },
-  vehicleChip: { flex: 1, alignItems: 'center', padding: 6, paddingBottom: 8, borderRadius: 14, borderWidth: 1.5, borderColor: '#E5E7EB', backgroundColor: '#FFF' },
+  vehicleChip: { flex: 1, alignItems: 'center', padding: 6, paddingBottom: 8, borderRadius: 14, borderWidth: 1.5, borderColor: '#E5E7EB', backgroundColor: '#FFF', overflow: 'hidden' },
   vehicleChipOn: { borderColor: '#2563EB', backgroundColor: '#EFF6FF' },
   vehicleName: { fontSize: 9, fontWeight: '600', color: '#6B7280', textAlign: 'center', marginTop: 4 },
   vehicleNameOn: { color: '#2563EB' },
