@@ -437,7 +437,7 @@ export default function BookingModal({ visible, onClose }: { visible: boolean; o
                   </View>
 
                   <View style={styles.cardBody}>
-                    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.vehicleScroll}>
+                    <View style={styles.vehicleScroll}>
                       {VEHICLES.map((v) => {
                         const active = localVanType === v.id;
                         return (
@@ -447,11 +447,11 @@ export default function BookingModal({ visible, onClose }: { visible: boolean; o
                             onPress={() => selectVehicle(v.id)}
                           >
                             <BookingIcon name={v.icon} size={34} color={active ? '#2563EB' : '#6B7280'} />
-                            <Text style={[styles.vehicleName, active && styles.vehicleNameOn]}>{v.name}</Text>
+                            <Text style={[styles.vehicleName, active && styles.vehicleNameOn]} numberOfLines={1}>{v.name}</Text>
                           </TouchableOpacity>
                         );
                       })}
-                    </ScrollView>
+                    </View>
 
                     <View style={styles.noteBox}>
                       <Text style={styles.noteText}>{selectedVehicle.note}</Text>
@@ -1119,8 +1119,8 @@ const styles = StyleSheet.create({
   cardBody: { padding: 14 },
   autoBadge: { fontSize: 9, color: '#2563EB', fontWeight: '700', backgroundColor: '#EFF6FF', paddingVertical: 3, paddingHorizontal: 8, borderRadius: 12, overflow: 'hidden', letterSpacing: 0.5 },
 
-  vehicleScroll: { flexDirection: 'row', gap: 8, paddingBottom: 4 },
-  vehicleChip: { width: 84, alignItems: 'center', paddingVertical: 8, paddingHorizontal: 10, borderRadius: 10, borderWidth: 1.5, borderColor: '#E5E7EB', backgroundColor: '#FFF', flexShrink: 0 },
+  vehicleScroll: { flexDirection: 'row', gap: 8, width: '100%' },
+  vehicleChip: { flex: 1, alignItems: 'center', padding: 6, paddingBottom: 8, borderRadius: 14, borderWidth: 1.5, borderColor: '#E5E7EB', backgroundColor: '#FFF' },
   vehicleChipOn: { borderColor: '#2563EB', backgroundColor: '#EFF6FF' },
   vehicleName: { fontSize: 9, fontWeight: '600', color: '#6B7280', textAlign: 'center', marginTop: 4 },
   vehicleNameOn: { color: '#2563EB' },

@@ -2237,7 +2237,7 @@ const styles = StyleSheet.create({
 
   vehicleScroll: { flexDirection: 'row', gap: 8, paddingBottom: 4 },
   
-  vehicleChip: { flex: 1, alignItems: 'center', paddingVertical: 14, paddingHorizontal: 6, borderRadius: 10, borderWidth: 1.5, borderColor: COLORS.border, backgroundColor: COLORS.white, position: 'relative' },
+  vehicleChip: { flex: 1, alignItems: 'center', padding: 6, paddingBottom: 8, borderRadius: 14, borderWidth: 1.5, borderColor: COLORS.border, backgroundColor: COLORS.white, position: 'relative' },
   vehicleChipOn: { borderColor: COLORS.primary, backgroundColor: COLORS.primarySoft },
   vehicleChipDim: { opacity: 0.28 },
   vehicleName: { fontSize: 9, fontWeight: '600', color: COLORS.soft, textAlign: 'center', marginTop: 4 },

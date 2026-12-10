@@ -1,5 +1,5 @@
 import React from 'react';
-import { Image } from 'react-native';
+import { Image, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SvgXml } from 'react-native-svg';
 
@@ -143,11 +143,21 @@ export function BookingIcon({
 }) {
   if (VAN_IMAGES[name]) {
     return (
-      <Image
-        source={VAN_IMAGES[name]}
-        style={{ width: '100%', aspectRatio: 16 / 9, borderRadius: 9, backgroundColor: '#EEEEEE' }}
-        resizeMode="cover"
-      />
+      <View
+        style={{
+          width: '100%',
+          aspectRatio: 16 / 9,
+          borderRadius: 9,
+          overflow: 'hidden',
+          backgroundColor: '#EEEEEE',
+        }}
+      >
+        <Image
+          source={VAN_IMAGES[name]}
+          style={{ width: '100%', height: '100%' }}
+          resizeMode="cover"
+        />
+      </View>
     );
   }
 
