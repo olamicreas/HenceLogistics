@@ -3,7 +3,7 @@
     "name": "Hence",
     "slug": "HenceLogistics",
     "scheme": "hencelogistics",
-    "version": "1.0.9",
+    "version": "1.0.10",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -26,14 +26,13 @@
         "NSLocationWhenInUseUsageDescription": "Hence Logistics needs your location to provide accurate tracking for deliveries.",
         "NSLocationAlwaysAndWhenInUseUsageDescription": "Hence Logistics needs background location access to update delivery statuses while you are driving.",
         "NSMicrophoneUsageDescription": "Hence Logistics needs microphone access for voice notes and video delivery proof.",
-        "NSUserTrackingUsageDescription": "Hence Logistics uses tracking to optimize the delivery experience.",
         "NSFaceIDUsageDescription": "Hence Logistics uses Face ID for secure driver login.",
         "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
       "package": "com.hencelogistics.app",
-      "versionCode": 10,
+      "versionCode": 11,
       "usesCleartextTraffic": true,
       "config": {
         "googleMaps": {
