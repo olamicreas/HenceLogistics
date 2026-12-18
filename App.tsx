@@ -7,7 +7,7 @@ import { AppProvider } from './src/context/AppProvider.tsx';
 import AppRoot from './src/AppRoot.tsx';
 
 const STRIPE_PUBLISHABLE_KEY =
-  'pk_test_51Ser79BkXz3IrSREgfolHBSyAuugOH8NtlC7rLkaEB8OALbIiTd54G6IgMym6FRwH8Oc25Wcq7x7cUpHDFs01diz00sPYiWTOH';
+  'pk_live_51Ul1iJ44JwVNhOR4GpMbmw0OYMqUXjWfbsSJqJXnT1gSODmjEUoWnx2FqNnCzCirOPTfCmnJikj8QIHHo8rU50IW00xW5gv4OK';
 
 LogBox.ignoreLogs(['expo-notifications: android push notifications', 'android push notifications(remote notifications)']);
 
