@@ -3,7 +3,7 @@
     "name": "Hence",
     "slug": "HenceLogistics",
     "scheme": "hencelogistics",
-    "version": "1.0.10",
+    "version": "1.0.11",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -32,7 +32,7 @@
     },
     "android": {
       "package": "com.hencelogistics.app",
-      "versionCode": 11,
+      "versionCode": 12,
       "usesCleartextTraffic": true,
       "config": {
         "googleMaps": {

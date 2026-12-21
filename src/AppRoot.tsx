@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { View, StatusBar, ScrollView, Text, TouchableOpacity, Switch, TextInput, Alert, Linking, StyleSheet } from 'react-native';
+import { View, StatusBar, ScrollView, Text, TouchableOpacity, Switch, TextInput, Alert, Linking, StyleSheet, ActivityIndicator } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { useAppContext } from './context/AppProvider';
+import { useAppContext, BASE_URL } from './context/AppProvider';
 import Header from './components/Header';
 import BottomNav from './components/BottomNav';
 import DriverDashboard from './screens/DriverDashboard';
@@ -152,9 +152,39 @@ function SettingsScreen({ onBack }: { onBack: () => void }) {
   );
 }
 
-function DeleteScreen({ logout, onBack }: { logout: () => void; onBack: () => void }) {
+function DeleteScreen({ token, logout, onBack }: { token: string; logout: () => void; onBack: () => void }) {
   const [mode, setMode] = useState<'deactivate' | 'delete'>('deactivate');
   const [confirmText, setConfirmText] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleConfirm = async () => {
+    if (confirmText.trim().toUpperCase() !== 'DELETE') {
+      Alert.alert('Verification Failed', 'Please type DELETE to confirm.');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const endpoint = mode === 'delete' ? `${BASE_URL}/auth/users/me` : `${BASE_URL}/auth/users/me/deactivate`;
+      const method = mode === 'delete' ? 'DELETE' : 'POST';
+      const res = await fetch(endpoint, {
+        method,
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData?.detail || `Request failed (${res.status})`);
+      }
+      Alert.alert(
+        'Confirmed',
+        mode === 'delete' ? 'Account permanently deleted.' : 'Account deactivated.',
+        [{ text: 'OK', onPress: () => { logout(); } }]
+      );
+    } catch (e: any) {
+      Alert.alert('Error', e?.message || 'Could not update account. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <View style={{ flex: 1, backgroundColor: '#F4F8F6' }}>
@@ -200,14 +230,11 @@ function DeleteScreen({ logout, onBack }: { logout: () => void; onBack: () => vo
         </View>
 
         <TouchableOpacity 
-          style={{ width: '100%', marginTop: 14, padding: 13, backgroundColor: '#1A7A4A', borderRadius: 10, alignItems: 'center' }} 
-          onPress={() => {
-            if(confirmText !== 'DELETE') { Alert.alert('Verification Failed', 'Please type DELETE to confirm.'); return; }
-            Alert.alert('Confirmed', mode === 'delete' ? 'Account permanently deleted.' : 'Account deactivated.');
-            logout();
-          }}
+          style={{ width: '100%', marginTop: 14, padding: 13, backgroundColor: submitting ? '#7A9080' : '#1A7A4A', borderRadius: 10, alignItems: 'center' }} 
+          disabled={submitting}
+          onPress={handleConfirm}
         >
-          <Text style={{ color: 'white', fontSize: 13, fontWeight: '500' }}>Continue</Text>
+          {submitting ? <ActivityIndicator color="white" /> : <Text style={{ color: 'white', fontSize: 13, fontWeight: '500' }}>Continue</Text>}
         </TouchableOpacity>
       </ScrollView>
     </View>
@@ -245,7 +272,7 @@ export default function AppRoot() {
         {token && currentScreen === 'payment' && <PaymentScreen onBack={() => setCurrentScreen('home')} />}
         {token && currentScreen === 'support' && <SupportScreen onBack={() => setCurrentScreen('home')} />}
         {token && currentScreen === 'settings' && <SettingsScreen onBack={() => setCurrentScreen('account-hub')} />}
-        {token && currentScreen === 'delete' && <DeleteScreen logout={logout} onBack={() => setCurrentScreen('account-hub')} />}
+        {token && currentScreen === 'delete' && <DeleteScreen token={token} logout={logout} onBack={() => setCurrentScreen('account-hub')} />}
 
         {/* DRIVER ROUTE */}
         {token && isDriver && !['profile', 'support', 'settings', 'delete', 'account-hub', 'payment'].includes(currentScreen) && <DriverDashboard />}
